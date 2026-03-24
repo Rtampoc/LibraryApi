@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Library Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body { background: #f5f6fa; }
+        .sidebar {
+            height: 100vh;
+            background: #343a40;
+            color: white;
+            padding: 20px;
+        }
+        .card { border-radius: 12px; }
+        .chart-card {
+            max-width: 720px;
+        }
+        .chart-wrap {
+            position: relative;
+            height: 260px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- <div class="container-fluid">
+<div class="row"> -->
+
+    <!-- SIDEBAR -->
+    <!-- <div class="col-2 sidebar">
+        <h4>Library</h4>
+        <hr>
+        <p>Dashboard</p>
+    </div> -->
+
+    <!-- MAIN -->
+    <div class="col-10 p-4">
+
+        <h3>Library Dashboard</h3>
+
+        <!-- CARDS -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card p-3 shadow">
+                    <h6>Total Books</h6>
+                    <h3 id="totalBooks">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHART -->
+        <div class="card p-3 mb-4 shadow chart-card">
+            <h5>Books by Genre</h5>
+            <div class="chart-wrap">
+                <canvas id="chart"></canvas>
+            </div>
+        </div>
+
+        <!-- ACTIONS -->
+        <button class="btn btn-primary mb-3" onclick="loadBooks()">Refresh</button>
+        <button class="btn btn-success mb-3" onclick="openModal()">Add Book</button>
+        <button class="btn btn-success mb-3" onclick="openAuthorModal()">Add Author</button>
+        <button class="btn btn-danger mb-3" onclick="openInactiveBooksModal()">Deactivated Books</button>
+
+        
+
+        <!-- LOADER -->
+        <div id="loader" class="text-center" style="display:none;">
+            <div class="spinner-border"></div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <input id="bookSearch" class="form-control" placeholder="Search active books by title, genre, or author" oninput="searchBooks()"/>
+            </div>
+        </div>
+
+
+        <!-- TABLE -->
+        <table class="table table-hover shadow">
+            <thead class="table-dark">
+                <tr>
+                    <th>Title</th>
+                    <th>Genre</th>
+                    <th>Published Date</th>
+                    <th>Author</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="data"></tbody>
+        </table>
+
+
+
+
+        <div class="card p-3 mb-4 shadow">
+            <h5>Record Lookup</h5>
+
+            <div class="row g-2 mb-3">
+                <div class="col-md-3">
+                    <button class="btn btn-outline-primary w-100" onclick="getAllBooks()">Get All Books</button>
+                </div>
+                <div class="col-md-3">
+                    <input id="bookFindId" type="number" min="1" class="form-control" placeholder="Book ID"/>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-outline-secondary w-100" onclick="findBookById()">Find Book by ID</button>
+                </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-md-3">
+                    <button class="btn btn-outline-success w-100" onclick="getAllAuthors()">Get All Authors</button>
+                </div>
+                <div class="col-md-3">
+                    <input id="authorFindId" type="number" min="1" class="form-control" placeholder="Author ID"/>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-outline-dark w-100" onclick="findAuthorById()">Find Author by ID</button>
+                </div>
+            </div>
+
+            <pre id="apiResult" class="bg-light border rounded p-3 mb-0" style="min-height: 120px; white-space: pre-wrap;"></pre>
+        </div>
+
+    </div>
+<!-- </div>
+</div> -->
+
+<!-- MODAL -->
+<div class="modal fade" id="modal">
+<div class="modal-dialog">
+<div class="modal-content p-3">
+
+<input type="hidden" id="bookId"/>
+
+<input id="title" class="form-control mb-2" placeholder="Title"/>
+
+<input id="genre" class="form-control mb-2" placeholder="Genre"/>
+
+<input id="publishedDate" type="date" class="form-control mb-2"/>
+
+<select id="authorId" class="form-control mb-2"></select>
+
+<button class="btn btn-success" onclick="save()">Save</button>
+
+</div>
+</div>
+</div>
+
+<!-- INACTIVE BOOKS MODAL -->
+<div class="modal fade" id="inactiveBooksModal">
+<div class="modal-dialog modal-lg">
+<div class="modal-content p-3">
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">Deactivated Books</h5>
+    <button class="btn btn-sm btn-outline-primary" onclick="loadInactiveBooks()">Refresh</button>
+</div>
+
+<input id="inactiveBookSearch" class="form-control mb-3" placeholder="Search deactivated books" oninput="loadInactiveBooks()"/>
+
+<table class="table table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>Title</th>
+            <th>Genre</th>
+            <th>Published Date</th>
+            <th>Author</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="inactiveData"></tbody>
+</table>
+
+</div>
+</div>
+</div>
+
+<!-- AUTHOR MODAL -->
+<div class="modal fade" id="authorModal">
+<div class="modal-dialog">
+<div class="modal-content p-3">
+
+<input id="authorName" class="form-control mb-2" placeholder="Author name"/>
+
+<input id="authorEmail" class="form-control mb-2" placeholder="Author email"/>
+
+<button class="btn btn-primary" onclick="saveAuthor()">Save Author</button>
+
+</div>
+</div>
+</div>
+
+<!-- TOAST -->
+<div class="position-fixed bottom-0 end-0 p-3">
+  <div id="toast" class="toast bg-success text-white">
+    <div class="toast-body" id="toastMsg"></div>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

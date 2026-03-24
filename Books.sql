@@ -1,0 +1,9 @@
+CREATE TABLE Books (
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    Title TEXT NOT NULL,
+    Genre TEXT,
+    PublishedDate TEXT,
+    IsActive INTEGER NOT NULL DEFAULT 1,
+    AuthorId INTEGER NOT NULL,
+    FOREIGN KEY (AuthorId) REFERENCES Authors(Id)
+);
